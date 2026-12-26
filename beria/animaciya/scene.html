@@ -1,0 +1,52 @@
+<body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas><script>
+const cv=document.getElementById('c'),g=cv.getContext('2d');g.imageSmoothingQuality='high';
+const I={};const load=(k,s)=>new Promise(r=>{const i=new Image();i.onload=()=>{I[k]=i;r()};i.src=s});
+let T={d1:4.6,s2:3.9,s3:9.3,end:15};window.setT=t=>Object.assign(T,t);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ease=x=>{x=cl(x);return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t;
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const dust=[...Array(70)].map(()=>[rnd()*1280,rnd()*720,rnd()*1.6+.5,rnd()*9,rnd()*8+3]);
+const H=145,ht=f=>(f-H)/.92;
+function shadow(x,f,w){g.save();g.translate(x,f);g.scale(1,.2);const r=g.createRadialGradient(0,0,0,0,0,w);r.addColorStop(0,'rgba(25,10,0,.55)');r.addColorStop(1,'rgba(25,10,0,0)');g.fillStyle=r;g.beginPath();g.arc(0,0,w,0,7);g.fill();g.restore()}
+// персонаж: ступни в (x,f), высота h
+function still(im,x,f,h,t,amp=1){const w=h*im.width/im.height;shadow(x,f-3,w*.62);const b=1+.006*amp*Math.sin(t*2.1);const cut=.55;
+ g.save();g.translate(x,f);g.transform(1,0,.004*Math.sin(t*1.1),1,0,0);
+ g.drawImage(im,0,im.height*cut,im.width,im.height*(1-cut),-w/2,-h*(1-cut),w,h*(1-cut)+1);
+ g.drawImage(im,0,0,im.width,im.height*cut,-w/2,-h*(1-cut)-h*cut*b,w,h*cut*b+1.5);g.restore()}
+function walk(im,x,f,h,ph,k,hem,split){const s=h/im.height,w=im.width*s;const bob=-Math.abs(Math.sin(ph))*h*.014*k;shadow(x,f-3,w*.55);
+ g.save();g.translate(x,f);g.rotate(Math.sin(ph)*.012*k);g.translate(-w/2,-h);
+ const A=im.width*.075*k*Math.sin(ph),n=26,y0=im.height*hem,dy=(im.height-y0)/n;
+ for(const [a,b,d] of [[im.width*split,im.width,-1],[0,im.width*split,1]])for(let i=0;i<n;i++){const u=i/n,ox=d*A*u,lift=Math.max(0,d*Math.cos(ph))*k*im.height*.028*u;
+  g.drawImage(im,a,y0+i*dy,b-a,dy+1,(a+ox)*s,(y0+i*dy-lift)*s,(b-a)*s,(dy+1.5)*s)}
+ g.drawImage(im,0,0,im.width,y0+2,Math.sin(ph)*1.0*k,bob,w,(y0+2)*s-bob+1.5);g.restore()}
+function door(t){const o=ease((t-T.d1)/1.1);if(o<=0)return;
+ g.save();g.beginPath();g.moveTo(774,66);g.lineTo(940,60);g.lineTo(940,372);g.lineTo(774,366);g.clip();
+ const r=g.createLinearGradient(774,0,940,0);r.addColorStop(0,'#2a1c12');r.addColorStop(.5,'#8a6a3c');r.addColorStop(1,'#2a1c12');g.fillStyle=r;g.fillRect(770,50,180,330);
+ {const q=g.createLinearGradient(0,60,0,370);q.addColorStop(0,'rgba(12,6,2,.9)');q.addColorStop(.6,'rgba(12,6,2,.35)');q.addColorStop(1,'rgba(12,6,2,.1)');g.fillStyle=q;g.fillRect(770,50,180,330)}g.fillStyle='#5a3d20';g.beginPath();g.moveTo(774,366);g.lineTo(820,325);g.lineTo(895,325);g.lineTo(940,372);g.fill();g.restore()}
+function leaves(t){const o=ease((t-T.d1)/1.1);if(o<=0)return;const B=I.bg,k=2;
+ const leaf=(sx,sw,hinge,dir)=>{const ww=sw*(1-.82*o),n=24;for(let i=0;i<n;i++){const u=i/n;const px=dir>0?hinge+ww*u:hinge-ww*(u+1/n);const src=dir>0?sx+sw*u:sx+sw-sw*(u+1/n);const gr=1+.07*o*u;const h=314*gr;
+  g.drawImage(B,src*k,60*k,sw/n*k,314*k,px,60-(h-314)*.35,ww/n+.8,h)}
+  g.fillStyle=`rgba(15,6,0,${.38*o})`;g.fillRect(dir>0?hinge:hinge-ww,62,ww,308)};
+ leaf(774,81,774,1);leaf(855,85,940,-1)}
+function light(t,a=1){g.save();g.globalCompositeOperation='screen';const f=.13+.025*Math.sin(t*.8);const r=g.createLinearGradient(80,60,760,620);r.addColorStop(0,`rgba(255,225,150,${f*a*1.5})`);r.addColorStop(1,'rgba(255,215,130,0)');g.fillStyle=r;
+ for(const x of [70,310]){g.beginPath();g.moveTo(x,20);g.lineTo(x+85,20);g.lineTo(x+720,720);g.lineTo(x+330,720);g.fill()}
+ for(const d of dust){const x=(d[0]+t*d[4])%1280,y=(d[1]+Math.sin(t*.5+d[3])*14+t*2)%720;g.fillStyle=`rgba(255,240,200,${.28+.22*Math.sin(t*1.3+d[3])})`;g.beginPath();g.arc(x,y,d[2],0,7);g.fill()}g.restore()}
+function cam(z,x,y){const s=1.5*z;x=cl(x,640/z,1280-640/z);y=cl(y,360/z,720-360/z);g.setTransform(s,0,0,s,960-x*s,540-y*s)}
+function officers(t){const L=[[I.c3,T.d1+1.5,1040,512,.70,.62,.55],[I.c2,T.d1+.75,800,560,.81,.52,.0]];
+ const go=L.map(([im,t0,X,F,hem,sp,p])=>{const d=3.1,u=cl((t-t0)/d),e=u<.85?u*1.06:lerp(.901,1,ease((u-.85)/.15));const f=lerp(364,F,Math.pow(e,1.25)),x=lerp(857,X,e);return{im,t0,u,f,x,hem,sp,ph:(t-t0)*6.6+p,k:u<=0?0:cl(Math.min(u*8,(1-u)*7))}});
+ for(const o of go){if(t<o.t0)continue;g.save();if(o.f<378){g.beginPath();g.rect(778,40,158,340);g.clip()}const h=ht(o.f)*(o.im===I.c3?.95:1);if(o.k>0)walk(o.im,o.x,o.f,h,o.ph,o.k,o.hem,o.sp);else still(o.im,o.x,o.f,h,t);g.restore()}}
+function vign(a){g.setTransform(1,0,0,1,0,0);const r=g.createRadialGradient(960,520,500,960,540,1150);r.addColorStop(0,'rgba(0,0,0,0)');r.addColorStop(1,`rgba(15,5,0,${a})`);g.fillStyle=r;g.fillRect(0,0,1920,1080)}
+window.draw=t=>{g.setTransform(1,0,0,1,0,0);g.filter='none';
+ if(t<T.s3){ if(t<T.s2){const u=t/T.s2;cam(lerp(1.04,1.17,ease(u)),lerp(700,560,ease(u)),380)}else{const u=(t-T.s2)/(T.s3-T.s2);cam(lerp(1.5,1.12,ease(u)),lerp(860,720,ease(u)),lerp(260,380,ease(u)))}
+  g.drawImage(I.bg,0,0,1280,720);door(t);leaves(t);officers(t);still(I.c0,t<T.s2?395:360,660,ht(660),t);light(t);vign(.5);
+  if(t<T.s2){const a=ease((t-.4)/.5)*(1-ease((t-T.s2+.5)/.4));const s=lerp(-40,0,ease((t-.4)/.6));g.globalAlpha=a;g.fillStyle='#a81f18';g.fillRect(110+s,850,560,92);g.fillStyle='#f7e8c3';g.font='700 58px "Liberation Sans Narrow","Liberation Sans"';g.fillText('26 ИЮНЯ 1953',140+s,916);g.fillStyle='#14100c';g.fillRect(110+s,942,390,62);g.fillStyle='#f7e8c3';g.font='700 38px "Liberation Sans Narrow","Liberation Sans"';g.fillText('МОСКВА, КРЕМЛЬ',140+s,986);g.globalAlpha=1}
+ }else{const d=t-T.s3,D=T.end-T.s3;const z=lerp(1,1.13,ease(d/D))+ .12*Math.exp(-d*7);
+  g.filter='blur(7px)';g.save();const bz=1.5*2.0*lerp(1,1.04,d/D);g.setTransform(bz,0,0,bz,960-560*bz,540-230*bz);g.drawImage(I.bg,0,0,1280,720);g.restore();g.filter='none';
+  g.setTransform(1,0,0,1,0,0);g.fillStyle='rgba(60,20,5,.22)';g.fillRect(0,0,1920,1080);
+  const im=I.c1,h=2350*z,sh=Math.exp(-d*3)*5*Math.sin(d*45);g.save();const w=h*im.width/im.height,x=820+sh,y=105-(z-1)*430,b=1+.004*Math.sin(d*3.6);g.translate(x,y+h);g.transform(1,0,.006*Math.sin(d*1.4),b,0,0);g.drawImage(im,-w/2,-h,w,h);g.restore();
+  // тени вошедших наползают справа
+  const u=ease((d-.5)/3.2);g.save();g.globalAlpha=.5;g.globalCompositeOperation='multiply';g.filter='brightness(0) sepia(1) blur(16px)';const G=I.c2,gh=2100,gw=gh*G.width/G.height;g.drawImage(G,lerp(2050,1130,u),60,gw,gh);g.restore();g.filter='none';
+  light(t,.0);vign(lerp(.55,.95,d/D))}
+ g.setTransform(1,0,0,1,0,0);const f=Math.max(1-t/.6,(t-T.end+.7)/.6);if(f>0){g.fillStyle=`rgba(0,0,0,${cl(f)})`;g.fillRect(0,0,1920,1080)}
+ return cv.toDataURL('image/jpeg',.93)};
+window.ready=S=>Promise.all(Object.entries(S).map(([k,s])=>load(k,s)));
+</script></body>
