@@ -16,6 +16,6 @@ Start from the working example in `3d-robots/` (copy it to a new folder). Use on
 
 **Other characters:** any rigged `.glb` with animation clips. Check its license; CC0 packs are at quaternius.com and kenney.nl.
 
-**Voices:** `echo "Текст" | piper -m ~/piper-voices/ru_RU-dmitri-medium.onnx -f raw.wav` (CC0 voice). Change character with ffmpeg: `asetrate=22050*1.3,aresample=48000,atempo=0.85` (high) or `22050*0.88` with `atempo=1.1` (low). If Piper is missing: `pip install piper-tts` and download the voice from huggingface.co/rhasspy/piper-voices.
+**Voices:** use the `free-voice` skill (10 natural voices, one per character). Simpler fallback: `echo "Текст" | piper -m ~/piper-voices/ru_RU-dmitri-medium.onnx -f raw.wav` (CC0 voice). Change character with ffmpeg: `asetrate=22050*1.3,aresample=48000,atempo=0.85` (high) or `22050*0.88` with `atempo=1.1` (low). If Piper is missing: `pip install piper-tts` and download the voice from huggingface.co/rhasspy/piper-voices.
 
 **Blender** (`pip install bpy`, needs Python 3.13): for making or editing models and for single high-quality shots. Cycles on 4 CPU cores takes about 4-6 s per simple 720p frame, so do not use it for whole videos here; EEVEE is slower still without a GPU.
